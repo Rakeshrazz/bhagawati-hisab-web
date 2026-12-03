@@ -53,7 +53,7 @@ h3{font-size:18px;margin:22px 4px 8px;font-weight:700}
 .list li:last-child .row{border-bottom:0}
 .row:hover{background:light-dark(#faf7f2,#242120)}
 .ic,.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px}
-.ic.sal{background:light-dark(#fbe6e4,#41201d);color:var(--out)}.ic.in{background:light-dark(#e3f4ea,#173826);color:var(--in)}.ic.out{background:light-dark(#fbe6e4,#41201d);color:var(--out)}
+.ic.sale{background:light-dark(#e3f4ea,#173826);color:var(--in)}.ic.sal{background:light-dark(#fbe6e4,#41201d);color:var(--out)}.ic.in{background:light-dark(#e3f4ea,#173826);color:var(--in)}.ic.out{background:light-dark(#fbe6e4,#41201d);color:var(--out)}
 .ic.cg,.ic.ct{background:light-dark(#fdf0d6,#3a2d12);color:light-dark(#8a5a00,#f2c46a);font-size:14px}
 .av{background:light-dark(#f3e3e4,#3b1c1f);color:var(--band)}
 :root[data-theme=dark] .av,.av{color:light-dark(#a11d25,#ff9aa0)}
@@ -159,6 +159,10 @@ header.top h1 span{line-height:1.1}header.top h1 small{display:block;font-size:1
 .mact .dang{color:var(--out)}
 .mpw{display:flex;gap:6px;width:100%}.mpw input{height:40px;margin:0;font-size:15px}
 .arow{display:flex;gap:8px;flex-wrap:wrap}.arow input{flex:1 1 140px;margin:0;height:46px;font-size:16px}
+.modes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}.modes>span{font-weight:600;font-size:15px;margin-right:4px}
+.modes label{position:relative;margin:0}.modes input{position:absolute;opacity:0}
+.modes b{display:block;padding:10px 18px;border:2px solid var(--rule);border-radius:22px;cursor:pointer}
+.modes input:checked+b{border-color:var(--band);background:light-dark(#fbeeee,#2e1a1b)}.modes input:focus-visible+b{outline:3px solid var(--gold)}
 .sample{font-size:13px;color:var(--mute);margin:10px 4px}
 @media(max-width:420px){.r2{grid-template-columns:1fr}.tbl th,.tbl td{padding:9px 8px}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -183,12 +187,14 @@ header.top h1 span{line-height:1.1}header.top h1 small{display:block;font-size:1
 <form class="sh" id="ef" autocomplete="off">
   <h4 id="eft">Nayi entry</h4>
   <div class="types" role="radiogroup" aria-label="Entry ka type">
-    <label><input type="radio" name="ty" value="in" checked><span><b class="cin">↓ Payment aaya</b><small>Kisi ne aapko paise diye</small></span></label>
+    <label class="wide"><input type="radio" name="ty" value="sale" checked><span><b class="cin">₹ Cash sale (counter pe bikri)</b><small>Paisa turant mila — koi naam ya khata nahi banega</small></span></label>
+    <label><input type="radio" name="ty" value="in"><span><b class="cin">↓ Payment aaya</b><small>Kisi ne aapko paise diye</small></span></label>
     <label><input type="radio" name="ty" value="out"><span><b class="cout">↑ Payment gaya</b><small>Aapne kisi ko paise diye</small></span></label>
     <label><input type="radio" name="ty" value="cg"><span><b>Udhaar diya</b><small>Maal/kaam diya, paisa baad me aayega</small></span></label>
     <label><input type="radio" name="ty" value="ct"><span><b>Udhaar liya</b><small>Maal liya, paisa baad me dena hai</small></span></label>
     <label class="wide"><input type="radio" name="ty" value="sal"><span><b class="cout">Worker ko salary / advance diya</b><small>Worker ki baaki salary se kam ho jayega</small></span></label>
   </div>
+  <div class="modes" id="mwrap" role="radiogroup" aria-label="Paisa kaise"><span>Paisa kaise?</span><label><input type="radio" name="md" value="cash" checked><b>Cash</b></label><label><input type="radio" name="md" value="phone"><b>Phone / UPI</b></label></div>
   <label id="wwrap" hidden>Worker<select id="ewk"></select></label>
   <label id="pwrap">Party ka naam<input id="eparty" list="pdl" placeholder="Naam likhein ya list se chunein"></label>
   <datalist id="pdl"></datalist>
