@@ -1,0 +1,9 @@
+{
+  "name": "Shree Bhagawati Electricals — Roz ka Hisab",
+  "short_name": "Bhagawati Hisab",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#a11d25",
+  "theme_color": "#a11d25"
+}

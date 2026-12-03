@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a11d25" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6e1218" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bhagawati Hisab">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23A11D25'/%3E%3Cpath fill='%23fff' d='M33 28h40a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H33a3 3 0 0 1-3-3V31a3 3 0 0 1 3-3z'/%3E%3Cpath fill='%23F2A516' d='M30 31a3 3 0 0 1 3-3h5v50h-5a3 3 0 0 1-3-3z'/%3E%3C/svg%3E">
+<title>Shree Bhagawati Electricals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efebe5,#121110);--paper:light-dark(#fff,#1d1b1a);--ink:light-dark(#1c1a18,#f2eee9);
+--mute:light-dark(#6d665f,#a9a29a);--rule:light-dark(#e4e8f0,#2d2a28);--band:light-dark(#a11d25,#6e1218);
+--in:light-dark(#11793f,#55cf8c);--out:light-dark(#c42b25,#ff7d70);--gold:#f2a516;--shadow:0 1px 2px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,"Noto Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto}
+header.top{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 0}
+header.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+header.top h1 i{width:26px;height:30px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#7b1018 0 5px,#c9333b 5px);box-shadow:inset -3px 0 0 var(--gold)}
+#note{margin:8px 0 0;font-size:14px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 10px}#note:empty{display:none}
+.hero{background:var(--band);color:#fff;padding:12px max(4vw,16px) 22px;border-radius:0 0 22px 22px}
+.ht{margin:0 0 12px;font-size:20px;font-weight:700}
+.datebar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer;flex:none}
+.dl{position:relative;flex:1;text-align:center;line-height:1.2;padding:4px;border-radius:10px;cursor:pointer}
+.dl span{display:block;font-size:14px;opacity:.85}.dl b{font-size:22px;font-weight:800;white-space:nowrap}
+.dl input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.todayb{border:0;background:var(--gold);color:#2a1c00;font-weight:700;border-radius:20px;padding:0 14px;height:36px;cursor:pointer;flex:none}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fig{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.fig span{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.fig b{display:block;font-size:clamp(22px,6.4vw,34px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fig small{color:var(--mute);font-size:13px}
+.fig.net{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:10px}
+.fig.net b{font-size:clamp(20px,5.4vw,28px)}
+.udh{margin:10px 2px 0;font-size:14px;opacity:.9}
+.cin{color:var(--in)}.cout{color:var(--out)}.cud{color:var(--mute)}
+main{padding:16px max(4vw,12px) 0}
+h3{font-size:18px;margin:22px 4px 8px;font-weight:700}
+.list{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;border-left:4px double var(--band)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;min-height:60px}
+.list li:last-child .row{border-bottom:0}
+.row:hover{background:light-dark(#faf7f2,#242120)}
+.ic,.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ic.sal{background:light-dark(#fbe6e4,#41201d);color:var(--out)}.ic.in{background:light-dark(#e3f4ea,#173826);color:var(--in)}.ic.out{background:light-dark(#fbe6e4,#41201d);color:var(--out)}
+.ic.cg,.ic.ct{background:light-dark(#fdf0d6,#3a2d12);color:light-dark(#8a5a00,#f2c46a);font-size:14px}
+.av{background:light-dark(#f3e3e4,#3b1c1f);color:var(--band)}
+:root[data-theme=dark] .av,.av{color:light-dark(#a11d25,#ff9aa0)}
+.who{flex:1;line-height:1.25}.who b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{color:var(--mute);font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.amt{font-weight:800;font-size:18px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+.amt small{display:block;font-size:13px;font-weight:500}
+.empty{padding:26px 18px;text-align:center;color:var(--mute)}
+.tools{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+.tools input,.tools select{flex:1 1 160px;height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 12px;font-size:16px}
+.btn{height:46px;border-radius:12px;border:0;padding:0 18px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--band);color:#fff}.btn.ghost{background:var(--paper);border:1px solid var(--rule)}
+.btn.danger{background:none;color:var(--out);border:1px solid currentColor}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+table.tbl{width:100%;border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.tbl th{font-size:14px;color:var(--mute);font-weight:500}.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr[data-act]{cursor:pointer}.tbl tfoot td{font-weight:800}
+.tbl td.wrapc{white-space:normal;text-align:left}
+.scroll{overflow-x:auto;border-radius:14px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.quick button{height:46px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:700;cursor:pointer}
+.back{border:0;background:none;color:#fff;font-weight:700;padding:0;height:40px;cursor:pointer;font-size:16px}
+.plinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.plinks a,.plinks button{color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:20px;padding:6px 14px;text-decoration:none;cursor:pointer;font-weight:600}
+.sumline{color:var(--mute);margin:0 4px 10px;font-size:15px}
+.copyb{margin-top:12px;width:100%;white-space:normal;height:auto;min-height:46px;padding-block:8px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{height:60px;border:0;background:none;font-weight:600;font-size:14px;line-height:1.15;padding:0 2px;color:var(--mute);cursor:pointer;border-top:3px solid transparent}
+.tabs button[aria-current=page]{color:var(--band);border-top-color:var(--band)}
+:root .tabs button[aria-current=page]{color:light-dark(#a11d25,#ff9aa0);border-top-color:currentColor}
+.fab{position:fixed;right:max(16px,calc(50vw - 364px));bottom:calc(74px + env(safe-area-inset-bottom));height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--gold);color:#2a1c00;font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:6}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--paper);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sh h4{margin:0 0 12px;font-size:20px}
+.sh label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+.sh input:not([type=radio]){display:block;width:100%;height:48px;margin-top:4px;border-radius:12px;border:1px solid light-dark(#d6d1ca,#3a3633);background:var(--bg);padding:0 12px;font-size:16px}
+#eamt{font-size:24px;font-weight:800}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.types label{margin:0;position:relative}
+.types input{position:absolute;opacity:0}
+.types span{display:block;border:2px solid var(--rule);border-radius:12px;padding:8px 10px;line-height:1.25;cursor:pointer;min-height:58px}
+.types span b{display:block}.types span small{color:var(--mute);font-weight:400;font-size:13px}
+.types input:checked+span{border-color:var(--band);background:light-dark(#fbeeee,#2e1a1b)}
+.types input:focus-visible+span{outline:3px solid var(--gold)}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.hint{margin:-6px 0 12px;font-size:14px;color:var(--mute)}.hint:empty{display:none}
+.err{color:var(--out);font-weight:600;margin:0 0 10px}.err:empty{display:none}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.acts .pri{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+header.top h1 span{line-height:1.1}header.top h1 small{display:block;font-size:14px;font-weight:500;opacity:.85}
+.items{border:1px dashed light-dark(#d6d1ca,#3a3633);border-radius:14px;padding:10px;margin-bottom:12px}
+.ihead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.ihead small{color:var(--mute);font-size:13px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) 40px;grid-template-areas:"n n n n" "q r t x";gap:6px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.irow input{height:44px!important;margin:0!important}
+.irow .in{grid-area:n}.irow .iq{grid-area:q}.irow .ir{grid-area:r}
+.irow .it{grid-area:t;align-self:center;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.irow .ix{grid-area:x;width:40px;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--out);font-size:22px;cursor:pointer}
+.iadd{width:100%;margin-top:8px;height:42px}
+.types .wide{grid-column:1/-1}
+.sh select{display:block;width:100%;height:48px;margin-top:4px;border-radius:12px;border:1px solid light-dark(#d6d1ca,#3a3633);background:var(--bg);padding:0 12px;font-size:16px}
+.hz{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.list li:last-child .hz{border-bottom:0}
+.hz .who{flex:1 1 120px}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{height:40px;min-width:58px;padding:0 8px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true].P{background:var(--in);border-color:var(--in);color:#fff}
+.seg button[aria-pressed=true].H{background:var(--gold);border-color:var(--gold);color:#2a1c00}
+.seg button[aria-pressed=true].A{background:var(--out);border-color:var(--out);color:#fff}
+.mbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mbar b{flex:1;text-align:center;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--paper);padding:10px;border-radius:14px;box-shadow:var(--shadow)}
+.cal .wd{text-align:center;font-size:12px;color:var(--mute)}
+.cal button{aspect-ratio:1;border:1px solid var(--rule);border-radius:10px;background:var(--bg);font-weight:700;font-size:15px;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0}
+.cal button small{display:block;font-size:10px;font-weight:600}
+.cal button.P{background:light-dark(#e3f4ea,#173826);color:var(--in);border-color:var(--in)}
+.cal button.A{background:light-dark(#fbe6e4,#41201d);color:var(--out);border-color:var(--out)}
+.cal button.H{background:light-dark(#fdf0d6,#3a2d12);color:light-dark(#8a5a00,#f2c46a);border-color:var(--gold)}
+.cal button.fut{opacity:.4}
+.legend{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px;font-size:13px;color:var(--mute)}
+.wk b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.share{margin-top:14px}.share a,.share button{color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:10px 16px;border-radius:22px}
+.hbtn{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.auth{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto}
+.auth .abox{width:100%;max-width:440px;margin:0 auto;padding:0 20px 32px}
+.auth h2,.auth .asub,.alogo{text-align:center}
+.alogo{background:var(--band);margin:0 -20px 18px;padding:calc(40px + env(safe-area-inset-top)) 0 30px;border-radius:0 0 28px 28px}
+.alogo i{display:inline-block;width:64px;height:76px;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#7b1018 0 12px,#fff 12px);box-shadow:inset -6px 0 0 var(--gold),0 8px 20px rgba(0,0,0,.3)}
+.auth h2{margin:0;font-size:24px;line-height:1.15}.asub{margin:2px 0 18px;color:var(--mute)}
+.auth label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+.auth input,.arow input,.mpw input{display:block;width:100%;height:50px;margin-top:4px;border-radius:12px;border:1px solid light-dark(#d6d1ca,#3a3633);background:var(--paper);padding:0 14px;font-size:17px}
+.btn.wide{width:100%;margin-top:8px;height:50px;font-size:17px}
+#asheet .me{margin:0 0 8px;line-height:1.3}#asheet .me span{color:var(--mute);font-size:14px}
+#asheet h5{font-size:16px;margin:16px 0 6px}
+.mlist{list-style:none;margin:0;padding:0;border:1px solid var(--rule);border-radius:12px}
+.mlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--rule)}.mlist li:last-child{border-bottom:0}
+.mlist small{display:block;color:var(--mute);font-size:13px}
+.mact{display:flex;gap:6px}.mact button,.mpw button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);font-weight:600;cursor:pointer}
+.mact .dang{color:var(--out)}
+.mpw{display:flex;gap:6px;width:100%}.mpw input{height:40px;margin:0;font-size:15px}
+.arow{display:flex;gap:8px;flex-wrap:wrap}.arow input{flex:1 1 140px;margin:0;height:46px;font-size:16px}
+.sample{font-size:13px;color:var(--mute);margin:10px 4px}
+@media(max-width:420px){.r2{grid-template-columns:1fr}.tbl th,.tbl td{padding:9px 8px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1><i aria-hidden="true"></i><span>Shree Bhagawati Electricals<small>Roz ka Hisab</small></span><button class="hbtn" data-act="settings" aria-label="Account aur members"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h1><p id="note" role="status"></p></div></header>
+<div class="wrap" id="app"></div>
+
+<button class="fab" data-act="add">+ Nayi entry</button>
+<nav class="tabs" aria-label="Sections">
+  <button data-act="tab" data-tab="day">Roz ka hisab</button>
+  <button data-act="tab" data-tab="party">Party / Baaki</button>
+  <button data-act="tab" data-tab="work">Workers</button>
+  <button data-act="tab" data-tab="all">Sab entries</button>
+</nav>
+
+<div class="ov" id="esheet" hidden>
+<form class="sh" id="ef" autocomplete="off">
+  <h4 id="eft">Nayi entry</h4>
+  <div class="types" role="radiogroup" aria-label="Entry ka type">
+    <label><input type="radio" name="ty" value="in" checked><span><b class="cin">↓ Payment aaya</b><small>Kisi ne aapko paise diye</small></span></label>
+    <label><input type="radio" name="ty" value="out"><span><b class="cout">↑ Payment gaya</b><small>Aapne kisi ko paise diye</small></span></label>
+    <label><input type="radio" name="ty" value="cg"><span><b>Udhaar diya</b><small>Maal/kaam diya, paisa baad me aayega</small></span></label>
+    <label><input type="radio" name="ty" value="ct"><span><b>Udhaar liya</b><small>Maal liya, paisa baad me dena hai</small></span></label>
+    <label class="wide"><input type="radio" name="ty" value="sal"><span><b class="cout">Worker ko salary / advance diya</b><small>Worker ki baaki salary se kam ho jayega</small></span></label>
+  </div>
+  <label id="wwrap" hidden>Worker<select id="ewk"></select></label>
+  <label id="pwrap">Party ka naam<input id="eparty" list="pdl" placeholder="Naam likhein ya list se chunein"></label>
+  <datalist id="pdl"></datalist>
+  <p class="hint" id="ehint"></p>
+  <div class="items" id="iwrap"><div class="ihead"><b>Saaman / Item</b><small>optional — naam, qty, rate</small></div>
+    <div id="ilist"></div>
+    <button type="button" class="btn ghost iadd" data-act="additem">+ Item jodein</button></div>
+  <datalist id="idl"></datalist>
+  <label>Rakam (₹)<input id="eamt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0"></label>
+  <p class="hint" id="ahint"></p>
+  <div class="r2">
+    <label>Tareekh<input id="edate" type="date"></label>
+    <label>Note (optional)<input id="enote" maxlength="120" placeholder="jaise: bill no. 12, cement"></label>
+  </div>
+  <p class="err" id="eerr"></p>
+  <div class="acts">
+    <button type="button" class="btn danger" id="edel" hidden>Delete</button>
+    <button type="button" class="btn ghost" data-act="close">Band karein</button>
+    <button type="submit" class="btn pri" id="esave">Save karein</button>
+  </div>
+</form>
+</div>
+
+<div class="ov" id="psheet" hidden>
+<form class="sh" id="pf" autocomplete="off">
+  <h4 id="pft">Nayi party</h4>
+  <label>Naam<input id="pname" maxlength="60" placeholder="jaise: Ramesh Kirana"></label>
+  <label>Mobile number (optional)<input id="pphone" type="tel" inputmode="tel" maxlength="15" placeholder="98xxxxxxxx"></label>
+  <p class="err" id="perr"></p>
+  <div class="acts">
+    <button type="button" class="btn danger" id="pdel" hidden>Party delete</button>
+    <button type="button" class="btn ghost" data-act="close">Band karein</button>
+    <button type="submit" class="btn pri" id="psave">Save karein</button>
+  </div>
+</form>
+</div>
+<div class="ov" id="wsheet" hidden>
+<form class="sh" id="wf" autocomplete="off">
+  <h4 id="wft">Naya worker</h4>
+  <label>Naam<input id="wname" maxlength="60" placeholder="jaise: Raju"></label>
+  <label>Mobile number (optional)<input id="wphone" type="tel" inputmode="tel" maxlength="15" placeholder="98xxxxxxxx"></label>
+  <div class="r2">
+    <label>Mahine ki salary (₹)<input id="wsal" type="number" inputmode="decimal" min="0" step="any" placeholder="jaise: 12000"></label>
+    <label>Joining date<input id="wjoin" type="date"></label>
+  </div>
+  <label id="wml">Nayi salary kis mahine se lagu<input id="wmon" type="month"></label>
+  <p class="hint">1 din ki salary = mahine ki salary ÷ 30. Chhutti par 1 din, half day par aadha din katega. Pehle mahine me joining se pehle ke din nahi gine jayenge.</p>
+  <p class="err" id="werr"></p>
+  <div class="acts">
+    <button type="button" class="btn danger" id="wdel" hidden>Worker delete</button>
+    <button type="button" class="btn ghost" data-act="close">Band karein</button>
+    <button type="submit" class="btn pri" id="wsave">Save karein</button>
+  </div>
+</form>
+</div>
+<div class="ov" id="asheet" hidden><div class="sh"><h4>Account aur members</h4><div id="abody"></div>
+  <div class="acts" style="margin-top:12px"><button type="button" class="btn ghost" data-act="close">Band karein</button></div></div></div>
+<div class="auth" id="auth" hidden><div class="abox">
+  <div class="alogo" aria-hidden="true"><i></i></div><h2>Shree Bhagawati Electricals</h2><p class="asub">Roz ka Hisab</p>
+  <form id="lf" autocomplete="on">
+    <label>Mobile number<input id="lmob" type="tel" inputmode="numeric" maxlength="13" autocomplete="username" placeholder="98xxxxxxxx"></label>
+    <label>Password<input id="lpw" type="password" autocomplete="current-password"></label>
+    <p class="err" id="lerr"></p>
+    <button class="btn pri wide" id="lbtn" type="submit">Login</button>
+    <button type="button" class="btn ghost wide" data-act="toreg">Naya account banayein</button>
+  </form>
+  <form id="rf" hidden autocomplete="off">
+    <p class="hint" id="rhint"></p>
+    <label>Mobile number<input id="rmob" type="tel" inputmode="numeric" maxlength="13" placeholder="98xxxxxxxx"></label>
+    <label>Aapka naam<input id="rname" maxlength="40" placeholder="jaise: Rakesh"></label>
+    <label>Password (kam se kam 6 akshar)<input id="rpw" type="password" autocomplete="new-password"></label>
+    <label>Password dobara<input id="rpw2" type="password" autocomplete="new-password"></label>
+    <p class="err" id="rerr"></p>
+    <button class="btn pri wide" id="rbtn" type="submit">Account banayein</button>
+    <button type="button" class="btn ghost wide" data-act="tologin">‹ Login pe wapas</button>
+  </form>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
