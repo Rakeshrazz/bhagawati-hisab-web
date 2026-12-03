@@ -12,7 +12,7 @@ const dlabel=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d
 const rs=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const srs=n=>(n<-0.004?'−':'')+rs(Math.abs(n));
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const T={in:{l:'Payment aaya',ic:'↓',sign:-1,cash:1},out:{l:'Payment gaya',ic:'↑',sign:1,cash:1},cg:{l:'Udhaar diya',ic:'U↗',sign:1,cash:0},ct:{l:'Udhaar liya',ic:'U↙',sign:-1,cash:0},sal:{l:'Salary / advance diya',ic:'₹',sign:0,cash:1}};
+const T={sale:{l:'Sale',ic:'₹',sign:0,cash:1},in:{l:'Payment aaya',ic:'↓',sign:-1,cash:1},out:{l:'Payment gaya',ic:'↑',sign:1,cash:1},cg:{l:'Udhaar diya',ic:'U↗',sign:1,cash:0},ct:{l:'Udhaar liya',ic:'U↙',sign:-1,cash:0},sal:{l:'Salary / advance diya',ic:'₹',sign:0,cash:1}};
 let W={},ATT={},P={},E={},loading=false,me='';
 const NM={};
 const who=id=>!id?'':id===me?'Aap':(NM[id]||'').split(' ')[0];
@@ -20,10 +20,11 @@ function names(){}
 const V={tab:'day',day:today(),pid:null,q:'',aq:'',at:'',am:'',wid:null,wm:today().slice(0,7),hd:today()};
 
 const all=()=>Object.keys(E).map(id=>({id,...E[id]}));
-const tot=list=>{const t={in:0,out:0,cg:0,ct:0,sal:0};for(const e of list)if(t[e.type]!=null)t[e.type]+=e.amt;t.out+=t.sal;return t};
+const tot=list=>{const t={sale:0,in:0,out:0,cg:0,ct:0,sal:0,ic:0,ip:0,oc:0,op:0};for(const e of list){if(t[e.type]==null)continue;t[e.type]+=e.amt;if(T[e.type].cash){const ph=e.mode==='phone',inn=e.type==='sale'||e.type==='in';t[(inn?'i':'o')+(ph?'p':'c')]+=e.amt}}t.in+=t.sale;t.out+=t.sal;return t};
+const mtxt=e=>T[e.type]&&T[e.type].cash?(e.mode==='phone'?'Phone se':'Cash'):'';
 function bals(){const b={};for(const id in P)b[id]=0;for(const e of all())if(e.pid in b&&T[e.type])b[e.pid]+=T[e.type].sign*e.amt;return b}
 const pname=id=>id&&P[id]?P[id].name:'Bina party';
-const ename=e=>e.type==='sal'?(W[e.wid]?W[e.wid].name:'Worker')+' (worker)':pname(e.pid);
+const ename=e=>e.type==='sale'?(e.mode==='phone'?'Phone sale':'Cash sale'):e.type==='sal'?(W[e.wid]?W[e.wid].name:'Worker')+' (worker)':pname(e.pid);
 const findParty=n=>{n=n.trim().toLowerCase();return Object.keys(P).find(id=>(P[id].name||'').trim().toLowerCase()===n)||''};
 const empty=t=>`<li class="empty">${t}</li>`;
 const SHOP='Shree Bhagawati Electricals';
@@ -40,8 +41,8 @@ function recalc(){let s=0,any=false;document.querySelectorAll('#ilist .irow').fo
 function note(t){$('#note').textContent=t}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
 
-function row(e){const t=T[e.type]||T.in;const c=e.type==='in'?'cin':e.type==='out'||e.type==='sal'?'cout':'cud';
-  return `<li><button class="row" data-act="edit" data-id="${esc(e.id)}"><span class="ic ${esc(e.type)}" aria-hidden="true">${t.ic}</span><span class="who"><b>${esc(ename(e))}</b><small>${t.l}${idet(e)}${e.note?' · '+esc(e.note):''}${who(e.by)?' · '+esc(who(e.by))+' ki entry':''}</small></span><span class="amt ${c}">${e.type==='in'?'+':e.type==='out'||e.type==='sal'?'−':''}${rs(e.amt)}${t.cash?'':'<small>udhaar</small>'}</span></button></li>`}
+function row(e){const t=T[e.type]||T.in;const c=e.type==='in'||e.type==='sale'?'cin':e.type==='out'||e.type==='sal'?'cout':'cud';
+  return `<li><button class="row" data-act="edit" data-id="${esc(e.id)}"><span class="ic ${esc(e.type)}" aria-hidden="true">${t.ic}</span><span class="who"><b>${esc(ename(e))}</b><small>${e.type==='sale'?'':t.l}${e.type==='sale'?mtxt(e)==='Cash'?'Counter':'UPI / phone':mtxt(e)?' · '+mtxt(e):''}${idet(e)}${e.note?' · '+esc(e.note):''}${who(e.by)?' · '+esc(who(e.by))+' ki entry':''}</small></span><span class="amt ${c}">${e.type==='in'||e.type==='sale'?'+':e.type==='out'||e.type==='sal'?'−':''}${rs(e.amt)}${t.cash?'':'<small>udhaar</small>'}</span></button></li>`}
 
 function dayView(){
   const d=V.day,list=all().filter(e=>e.date===d).sort((a,b)=>(a.ts||0)-(b.ts||0)),t=tot(list),isT=d===today();
@@ -53,9 +54,10 @@ function dayView(){
    <div class="datebar"><button class="nav" data-act="prev" aria-label="Pichhla din">‹</button>
     <label class="dl"><span>${isT?'Aaj · ':''}${WD[parse(d).getDay()]}</span><b>${dlabel(d)}</b><input type="date" id="dpick" value="${d}" aria-label="Tareekh chunein"></label>
     <button class="nav" data-act="next" aria-label="Agla din">›</button>${isT?'':'<button class="todayb" data-act="today">Aaj</button>'}</div>
-   <div class="figs"><div class="fig"><span>Payment aaya</span><b class="cin">${rs(t.in)}</b></div>
-    <div class="fig"><span>Payment gaya</span><b class="cout">${rs(t.out)}</b></div>
+   <div class="figs"><div class="fig"><span>Kul aaya</span><b class="cin">${rs(t.in)}</b></div>
+    <div class="fig"><span>Kul gaya</span><b class="cout">${rs(t.out)}</b></div>
     <div class="fig net"><span>Din ka bacha (aaya − gaya)</span><b class="${t.in-t.out<0?'cout':'cin'}">${srs(t.in-t.out)}</b></div></div>
+   <p class="udh">Sale ${rs(t.sale)} · Aaya cash ${rs(t.ic)} · phone ${rs(t.ip)}${t.out?` · Gaya cash ${rs(t.oc)} · phone ${rs(t.op)}`:''}</p>
    ${t.cg||t.ct?`<p class="udh">Is din udhaar diya ${rs(t.cg)} · udhaar liya ${rs(t.ct)}</p>`:''}
   </section>
   <main><h3>${list.length} entries is din</h3>
@@ -95,7 +97,7 @@ function partyDetail(id){
    <div class="plinks">${ph?`<span>Mob: ${esc(p.phone)}</span>`:''}${wa&&v>0?`<a href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Payment yaad dilayein</a>`:''}${(SH.p=pShare(id),shareBtns('p',p.phone))}<button data-act="editparty">Naam / number badlein</button></div>
   </section>
   <main><h3>${list.length} entries</h3>${list.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Tareekh</th><th>Detail</th><th>Rakam</th><th>Baaki</th></tr></thead><tbody>${rows.map(e=>{const t=T[e.type]||T.in;
-    return `<tr data-act="edit" data-id="${esc(e.id)}" tabindex="0"><td>${dlabel(e.date)}</td><td class="wrapc">${t.l}${idet(e)}${e.note?' · '+esc(e.note):''}${who(e.by)?' · '+esc(who(e.by)):''}</td><td class="${e.type==='in'?'cin':e.type==='out'?'cout':''}">${rs(e.amt)}</td><td>${rs(Math.abs(e.run))} <small class="${e.run>0?'cin':e.run<0?'cout':'cud'}">${e.run>0.004?'lena':e.run<-0.004?'dena':''}</small></td></tr>`}).join('')}</tbody></table></div>`
+    return `<tr data-act="edit" data-id="${esc(e.id)}" tabindex="0"><td>${dlabel(e.date)}</td><td class="wrapc">${t.l}${mtxt(e)?' · '+mtxt(e):''}${idet(e)}${e.note?' · '+esc(e.note):''}${who(e.by)?' · '+esc(who(e.by)):''}</td><td class="${e.type==='in'?'cin':e.type==='out'?'cout':''}">${rs(e.amt)}</td><td>${rs(Math.abs(e.run))} <small class="${e.run>0?'cin':e.run<0?'cout':'cud'}">${e.run>0.004?'lena':e.run<-0.004?'dena':''}</small></td></tr>`}).join('')}</tbody></table></div>`
    :'<ul class="list">'+empty('Is party ki koi entry nahi. Upar ke button se entry karein.')+'</ul>'}</main>`}
 
 function allView(){
@@ -188,12 +190,12 @@ function shareBtns(k,phone){const ph=String(phone||'').replace(/\D/g,''),wa=ph.l
   return `<a href="https://wa.me/${wa}?text=${encodeURIComponent(SH[k]||'')}" target="_blank" rel="noopener">WhatsApp pe hisab bhejein</a>${AB&&AB.share?`<button data-act="sharetxt" data-k="${k}">Share karein</button>`:''}<button data-act="copytxt" data-k="${k}">Copy karein</button>`}
 async function copyTxt(t){if(AB&&AB.copy){AB.copy(t);return toast('Copy ho gaya — kahin bhi paste karein')}try{await navigator.clipboard.writeText(t);toast('Copy ho gaya — kahin bhi paste karein')}catch(e){toast('Copy nahi ho paya')}}
 function pShare(id){const p=P[id],list=all().filter(e=>e.pid===id).sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:(a.ts||0)-(c.ts||0));let v=0,lines=[];
-  const cut=Math.max(0,list.length-40);list.forEach((e,i)=>{v+=(T[e.type]?.sign||0)*e.amt;if(i===cut-1)lines.push(`Pichhla baaki: ${srs(v)}`);if(i>=cut)lines.push(`${dlabel(e.date)} · ${T[e.type].l} ${rs(e.amt)}${e.items&&e.items.length?' ['+isum(e)+']':''}${e.note?' ('+e.note+')':''}`)});
+  const cut=Math.max(0,list.length-40);list.forEach((e,i)=>{v+=(T[e.type]?.sign||0)*e.amt;if(i===cut-1)lines.push(`Pichhla baaki: ${srs(v)}`);if(i>=cut)lines.push(`${dlabel(e.date)} · ${T[e.type].l}${mtxt(e)?' ('+mtxt(e)+')':''} ${rs(e.amt)}${e.items&&e.items.length?' ['+isum(e)+']':''}${e.note?' ('+e.note+')':''}`)});
   return [SHOP,`Hisab: ${p.name}`,`${dlabel(today())} tak`,'----------',...lines,'----------',Math.abs(v)<0.005?'Hisab barabar hai.':v>0?`Kul baaki: ${rs(v)} (aapko dena hai)`:`Kul baaki: ${rs(-v)} (humein aapko dena hai)`].join('\n')}
 function wShare(id){const w=W[id],L=wLedger(id),m=V.wm,c=mCalc(id,m),pm=wPays(id).filter(e=>(e.date||'').startsWith(m));
-  return [SHOP,`Salary hisab: ${w.name} — ${mLabel(m)}`,...(w.join?[`Joining date: ${dlabel(w.join)}`]:[]),`Salary: ${rs(c.S)}`,`Chhutti: ${c.A}, Half day: ${c.H}${c.pre?`, joining se pehle ${c.pre} din`:''} (katauti ${rs(c.cut)})`,`Banti: ${rs(c.earn)}`,...pm.map(e=>`${dlabel(e.date)} diya ${rs(e.amt)}${e.note?' ('+e.note+')':''}`),'----------',`Kul baaki: ${balTxt(L.bal)}`].join('\n')}
+  return [SHOP,`Salary hisab: ${w.name} — ${mLabel(m)}`,...(w.join?[`Joining date: ${dlabel(w.join)}`]:[]),`Salary: ${rs(c.S)}`,`Chhutti: ${c.A}, Half day: ${c.H}${c.pre?`, joining se pehle ${c.pre} din`:''} (katauti ${rs(c.cut)})`,`Banti: ${rs(c.earn)}`,...pm.map(e=>`${dlabel(e.date)} diya ${rs(e.amt)} (${mtxt(e)})${e.note?' ('+e.note+')':''}`),'----------',`Kul baaki: ${balTxt(L.bal)}`].join('\n')}
 function dShare(d){const list=all().filter(e=>e.date===d).sort((a,b)=>(a.ts||0)-(b.ts||0)),t=tot(list);
-  return [SHOP,`Roz ka Hisab — ${dlabel(d)}`,`Payment aaya: ${rs(t.in)}`,`Payment gaya: ${rs(t.out)}`,`Bacha: ${srs(t.in-t.out)}`,'',...list.map(e=>`${ename(e)}: ${T[e.type].l} ${rs(e.amt)}${e.items&&e.items.length?' ['+isum(e)+']':''}${e.note?' ('+e.note+')':''}`)].join('\n')}
+  return [SHOP,`Roz ka Hisab — ${dlabel(d)}`,`Sale: ${rs(t.sale)}`,`Kul aaya: ${rs(t.in)} (cash ${rs(t.ic)}, phone ${rs(t.ip)})`,`Kul gaya: ${rs(t.out)} (cash ${rs(t.oc)}, phone ${rs(t.op)})`,`Bacha: ${srs(t.in-t.out)}`,'',...list.map(e=>`${ename(e)}: ${e.type==='sale'?'':T[e.type].l+(mtxt(e)?' ('+mtxt(e)+')':'')+' '}${rs(e.amt)}${e.items&&e.items.length?' ['+isum(e)+']':''}${e.note?' ('+e.note+')':''}`)].join('\n')}
 
 /* ---- entry sheet ---- */
 let editId=null,pEdit=null,armed=null;
@@ -202,14 +204,14 @@ function setDel(btn,label){btn.textContent=label;armed=null}
 function openEntry(o){
   editId=o.id||null;const e=editId?E[editId]:null;
   $('#eft').textContent=e?'Entry badlein':'Nayi entry';
-  const ty=e?e.type:(o.type||'in');document.querySelectorAll('[name=ty]').forEach(r=>r.checked=r.value===ty);
+  const ty=e?e.type:(o.type||'sale');document.querySelectorAll('[name=md]').forEach(r=>r.checked=r.value===(e&&e.mode==='phone'?'phone':'cash'));document.querySelectorAll('[name=ty]').forEach(r=>r.checked=r.value===ty);
   $('#eamt').value=e?e.amt:'';$('#eparty').value=e?(e.pid&&P[e.pid]?P[e.pid].name:''):(o.pid&&P[o.pid]?P[o.pid].name:'');
   $('#edate').value=e?e.date:(V.tab==='day'?V.day:today());$('#enote').value=e?e.note||'':'';
   $('#ilist').innerHTML='';(e&&e.items||[]).forEach(i=>addItem(i));document.querySelectorAll('#ilist .irow').forEach(r=>{const q=+r.querySelector('.iq').value||0,rt=+r.querySelector('.ir').value||0;r.querySelector('.it').textContent=rs(rt?(q||1)*rt:0)});$('#ahint').textContent='';
   const wsel=e?e.wid:(o.wid||V.wid||'');$('#ewk').innerHTML=Object.keys(W).sort((a,b)=>W[a].name.localeCompare(W[b].name)).map(id=>`<option value="${esc(id)}"${id===wsel?' selected':''}>${esc(W[id].name)}</option>`).join('')||'<option value="">— Pehle Workers me worker jodein —</option>';syncType();
   $('#eerr').textContent='';$('#edel').hidden=!e;setDel($('#edel'),'Delete');hint();
   $('#esheet').hidden=false;setTimeout(()=>($('#eparty').value?$('#eamt'):$('#eparty')).focus(),50)}
-function syncType(){const s=document.querySelector('[name=ty]:checked').value==='sal';$('#wwrap').hidden=!s;$('#pwrap').hidden=s;$('#iwrap').hidden=s;$('#ehint').hidden=s}
+function syncType(){const ty=document.querySelector('[name=ty]:checked').value,s=ty==='sal',sl=ty==='sale';$('#wwrap').hidden=!s;$('#pwrap').hidden=s||sl;$('#iwrap').hidden=s;$('#ehint').hidden=s||sl;$('#mwrap').hidden=!T[ty].cash}
 function hint(){const id=findParty($('#eparty').value);if(!id){$('#ehint').textContent=$('#eparty').value.trim()?'Nayi party ban jayegi.':'';return}
   const v=bals()[id];$('#ehint').textContent='Abhi: '+(Math.abs(v)<0.005?'hisab barabar':v>0?rs(v)+' inse lena hai':rs(-v)+' inko dena hai')}
 $('#ef').addEventListener('submit',async ev=>{ev.preventDefault();
@@ -218,9 +220,10 @@ $('#ef').addEventListener('submit',async ev=>{ev.preventDefault();
   const isSal=type==='sal',wid=isSal?$('#ewk').value:'';if(isSal&&!W[wid])return er.textContent='Pehle Workers tab me worker jodein.';
   if(!T[type].cash&&!nm)return er.textContent='Udhaar ke liye party ka naam zaroori hai.';
   const sb=$('#esave');sb.disabled=true;
-  try{let pid='';if(nm&&!isSal){pid=findParty(nm);if(!pid){pid=gid();await put('parties',pid,{name:nm,phone:'',ts:Date.now()})}}
+  const isSale=type==='sale',mode=T[type].cash?(document.querySelector('[name=md]:checked')||{}).value||'cash':'';
+  try{let pid='';if(nm&&!isSal&&!isSale){pid=findParty(nm);if(!pid){pid=gid();await put('parties',pid,{name:nm,phone:'',ts:Date.now()})}}
     const old=editId?E[editId]:null;
-    await put('entries',editId||gid(),{date:$('#edate').value||today(),pid,type,amt:Math.round(amt*100)/100,note:$('#enote').value.trim(),ts:old&&old.ts||Date.now(),by:old&&old.by||me,wid,items:isSal?[]:readItems()});
+    await put('entries',editId||gid(),{date:$('#edate').value||today(),pid,type,amt:Math.round(amt*100)/100,note:$('#enote').value.trim(),ts:old&&old.ts||Date.now(),by:old&&old.by||me,wid,mode,items:isSal?[]:readItems()});
     closeSheets();toast(old?'Entry badal di':'Entry save ho gayi')}catch(e){er.textContent=dbErr(e)}finally{sb.disabled=false}});
 $('#edel').addEventListener('click',async()=>{const b=$('#edel');if(armed!=='e'){armed='e';b.textContent='Pakka? Dobara dabayein';return}
   try{await del('entries',editId);closeSheets();toast('Entry delete ho gayi')}catch(e){$('#eerr').textContent=dbErr(e)}});
@@ -246,7 +249,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');i
   if(a==='prev'){V.day=shift(V.day,-1);render()}else if(a==='next'){V.day=shift(V.day,1);render()}else if(a==='today'){V.day=today();render()}
   else if(a==='tab'){V.tab=t.dataset.tab;V.pid=null;render();scrollTo(0,0)}else if(a==='party'){V.pid=id;render();scrollTo(0,0)}
   else if(a==='back'){V.pid=null;render()}else if(a==='edit')openEntry({id});else if(a==='quick')openEntry({type:t.dataset.type,pid:V.pid})
-  else if(a==='add')openEntry(V.tab==='work'?{type:'sal',wid:V.wid}:{pid:V.tab==='party'?V.pid:null});
+  else if(a==='add')openEntry(V.tab==='work'?{type:'sal',wid:V.wid}:V.tab==='party'&&V.pid?{type:'in',pid:V.pid}:{});
   else if(a==='worker'){V.wid=id;V.wm=curM();render();scrollTo(0,0)}else if(a==='wback'){V.wid=null;render()}
   else if(a==='newworker')openWorker();else if(a==='editworker')openWorker(V.wid);else if(a==='paysal')openEntry({type:'sal',wid:V.wid})
   else if(a==='wprev'){V.wm=mShift(V.wm,-1);render()}else if(a==='wnext'){V.wm=mShift(V.wm,1);render()}
@@ -274,7 +277,7 @@ const SAN={
   parties:v=>({name:String(v.name||'?'),phone:String(v.phone||''),ts:+v.ts||0}),
   workers:v=>{const sal={};if(v.sal&&typeof v.sal==='object')for(const k in v.sal)if(/^\d{4}-\d{2}$/.test(k))sal[k]=+v.sal[k]||0;return{name:String(v.name||'?'),phone:String(v.phone||''),start:/^\d{4}-\d{2}$/.test(v.start)?v.start:curM(),join:/^\d{4}-\d{2}-\d{2}$/.test(v.join)?v.join:'',sal,ts:+v.ts||0}},
   att:v=>{const d={};if(v.d&&typeof v.d==='object')for(const k in v.d)if(/^\d{2}$/.test(k)&&['P','H','A'].includes(v.d[k]))d[k]=v.d[k];return d},
-  entries:v=>T[v.type]?{date:String(v.date||''),pid:String(v.pid||''),type:v.type,amt:+v.amt||0,note:String(v.note||''),ts:+v.ts||0,by:String(v.by||''),wid:String(v.wid||''),items:Array.isArray(v.items)?v.items.slice(0,60).map(i=>({n:String(i&&i.n||''),q:+(i&&i.q)||0,r:+(i&&i.r)||0})).filter(i=>i.n):[]}:null};
+  entries:v=>T[v.type]?{date:String(v.date||''),pid:String(v.pid||''),type:v.type,amt:+v.amt||0,note:String(v.note||''),ts:+v.ts||0,by:String(v.by||''),wid:String(v.wid||''),mode:v.mode==='phone'?'phone':'cash',items:Array.isArray(v.items)?v.items.slice(0,60).map(i=>({n:String(i&&i.n||''),q:+(i&&i.q)||0,r:+(i&&i.r)||0})).filter(i=>i.n):[]}:null};
 const ST={parties:()=>P,entries:()=>E,workers:()=>W,att:()=>ATT};
 function applyDoc(k,id,data){const f=SAN[k];if(!f)return;const v=f(data||{});if(v==null)delete ST[k]()[id];else ST[k]()[id]=v}
 function cacheSave(){try{localStorage.setItem(CK,JSON.stringify({me,p:P,e:E,w:W,a:ATT}))}catch(e){}}
@@ -359,4 +362,5 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 render();
 sb.auth.getSession().then(({data})=>{if(data&&data.session)start(data.session);else showAuth()}).catch(()=>showAuth());
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&$('#auth').hidden)showAuth()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
